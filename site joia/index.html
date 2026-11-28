@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aksa Acessorios | Delicadeza em cada detalhe</title>
+    <link rel="icon" type="image/jpeg" href="fa34b266-7132-43bc-9215-0954cb5bf6b0.jfif">
+    <link rel="shortcut icon" type="image/jpeg" href="fa34b266-7132-43bc-9215-0954cb5bf6b0.jfif">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Cabeçalho Mobile -->
+    <header class="header">
+        <div class="brand-text">
+            <span class="brand-name">Áksa Acessórios</span>
+            <span class="brand-tag">Ouro 18k &amp; Prata 950</span>
+        </div>
+
+        <div class="logo-container">
+            <img src="fa34b266-7132-43bc-9215-0954cb5bf6b0.jfif" alt="Áksa Acessórios" id="loja-logo" onerror="tratarErroLogo(this)">
+        </div>
+
+        <button class="cart-btn" onclick="abrirCarrinho()" aria-label="Abrir sacola">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count">0</span>
+        </button>
+    </header>
+
+    <!-- Barra de Pesquisa Estilo Referência no Topo -->
+    <section class="pesquisa-topo-section">
+        <div class="pesquisa-pilula">
+            <input type="search" id="input-busca" placeholder="Digite o que você procura" oninput="pesquisarProdutos(this.value)">
+            <button type="button" class="limpar-busca-btn" id="btn-limpar-busca" onclick="limparBusca()" title="Limpar pesquisa" style="display: none;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <span class="lupa-direita" aria-hidden="true">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+        </div>
+    </section>
+
+    <!-- Área Principal: Categorias em Coluna na Esquerda + Vitrine -->
+    <div class="conteudo-principal">
+        <aside class="menu-lateral-cats" aria-label="Categorias">
+            <span class="menu-lateral-titulo">Categorias</span>
+            <button type="button" class="cat-coluna-btn active" onclick="filtrarCategoria('todos', this)">Todos</button>
+            <button type="button" class="cat-coluna-btn" onclick="filtrarCategoria('Brincos', this)">Brincos</button>
+            <button type="button" class="cat-coluna-btn" onclick="filtrarCategoria('Colares', this)">Colares</button>
+            <button type="button" class="cat-coluna-btn" onclick="filtrarCategoria('Cordões', this)">Cordões</button>
+            <button type="button" class="cat-coluna-btn" onclick="filtrarCategoria('Anéis', this)">Anéis</button>
+            <button type="button" class="cat-coluna-btn" onclick="filtrarCategoria('Pulseiras', this)">Pulseiras</button>
+        </aside>
+
+        <!-- Vitrine de Produtos -->
+        <main class="vitrine" id="vitrine-produtos"></main>
+    </div>
+
+    <!-- Modal do Carrinho -->
+    <div id="modal-carrinho" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sua Sacola</h2>
+                <button class="close-btn" onclick="fecharCarrinho()">&times;</button>
+            </div>
+            
+            <div id="itens-carrinho" class="itens-carrinho"></div>
+
+            <div class="carrinho-footer">
+                <div class="total-row">
+                    <span>Total:</span>
+                    <strong id="valor-total">R$ 0,00</strong>
+                </div>
+                <button class="btn-primary" onclick="irParaCheckout()" id="btn-finalizar">
+                    Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Checkout / Pagamento Pix com Timer -->
+    <div id="modal-checkout" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pagamento via Pix</h2>
+                <button class="close-btn" onclick="fecharCheckout()">&times;</button>
+            </div>
+
+            <!-- Barra de Contagem Regressiva -->
+            <div class="timer-banner" id="timer-banner">
+                <i class="fa-regular fa-clock"></i>
+                <span>Este Pix expira em: <strong id="pix-timer">30:00</strong></span>
+            </div>
+
+            <!-- Tela Ativa de Pagamento -->
+            <div class="checkout-body" id="checkout-ativo">
+                <div class="step-card">
+                    <span class="step-badge">1</span>
+                    <p class="instrucao">Seus dados para entrega ou retirada:</p>
+                    <input type="text" id="cliente-nome" placeholder="Seu Nome Completo" required>
+                    <input type="tel" id="cliente-whats" placeholder="Seu WhatsApp (com DDD)" required>
+                    <input type="text" id="cliente-endereco" placeholder="Endereço de entrega ou 'Retirar'" required>
+                </div>
+
+                <div class="pix-card-premium">
+                    <div class="pix-header-badge">
+                        <i class="fa-brands fa-pix"></i> PIX QR CODE &amp; COPIA E COLA
+                    </div>
+                    
+                    <p class="pix-label-valor">Valor exato a pagar</p>
+                    <div class="pix-valor-destaque" id="pix-valor">R$ 0,00</div>
+                    <p class="pix-titular">Favorecido: <strong>Aksa Costa Barbosa da Silva</strong></p>
+
+                    <div class="qr-wrapper">
+                        <img id="qr-code-img" src="" alt="QR Code Pix" class="qr-code">
+                    </div>
+
+                    <div class="codigo-preview-box">
+                        <input type="text" id="chave-pix" value="" readonly>
+                    </div>
+
+                    <button type="button" class="btn-copiar-pix" id="btn-copiar" onclick="copiarPix()">
+                        <i class="fa-regular fa-copy"></i> Copiar Código Pix
+                    </button>
+                </div>
+
+                <button class="btn-success" id="btn-confirmar-pix" onclick="confirmarPedido()">
+                    <i class="fa-solid fa-circle-check"></i> Já realizei o pagamento
+                </button>
+            </div>
+
+            <!-- Tela de Pix Expirado -->
+            <div class="pix-expirado-box" id="checkout-expirado" style="display: none;">
+                <i class="fa-solid fa-circle-xmark expirado-icon"></i>
+                <h3>Tempo Esgotado!</h3>
+                <p>O prazo de 30 minutos acabou e este código Pix foi cancelado.</p>
+                <button class="btn-primary" onclick="reiniciarPix()">Gerar Novo Pix</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Sucesso Pós-Compra -->
+    <div id="modal-sucesso" class="modal">
+        <div class="modal-content sucesso-content">
+            <div class="sucesso-animacao">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Pagamento realizado com sucesso!</h2>
+            <p class="sucesso-msg"><strong>Aguarde os produtos.</strong><br>Seu pedido já foi registrado na <strong>Áksa Acessórios</strong> e em breve entraremos em contato para a entrega.</p>
+            
+            <div class="resumo-sucesso" id="resumo-sucesso-box"></div>
+
+            <a id="btn-whats-comprovante" href="#" target="_blank" class="btn-success" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px;">
+                <i class="fa-brands fa-whatsapp" style="font-size: 1.3rem;"></i> Enviar Comprovante no WhatsApp
+            </a>
+
+            <button class="btn-primary" onclick="fecharSucesso()">Voltar para a Loja</button>
+        </div>
+    </div>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-brand">Áksa Acessórios</div>
+                <p class="footer-desc">
+                    Semi-joias em Ouro 18k e Prata 950, pensadas para valorizar cada detalhe do seu dia a dia com delicadeza e brilho.
+                </p>
+                <p class="footer-city">
+                    <i class="fa-solid fa-location-dot"></i> Eugenópolis - MG
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Atendimento</h4>
+                <a href="https://wa.me/553299113017" target="_blank" class="footer-link">
+                    <i class="fa-brands fa-whatsapp"></i> (32) 99113-017
+                </a>
+                <a href="mailto:costaksa25@gmail.com" class="footer-link">
+                    <i class="fa-regular fa-envelope"></i> costaksa25@gmail.com
+                </a>
+                <a href="mailto:arthurlopessilvadebarros@gmail.com" class="footer-link">
+                    <i class="fa-regular fa-envelope"></i> arthurlopessilvadebarros@gmail.com
+                </a>
+            </div>
+
+            <div class="footer-col">
+                <h4>Formas de Pagamento</h4>
+                <div class="pix-only-badge">
+                    <i class="fa-brands fa-pix"></i> Somente Pix
+                </div>
+                <p class="footer-note">QR Code e Copia e Cola com validade de 30 minutos no checkout.</p>
+
+                <h4 style="margin-top: 14px;">Redes Sociais</h4>
+                <a href="https://www.instagram.com/aksa_acessorios" target="_blank" class="footer-link">
+                    <i class="fa-brands fa-instagram"></i> @aksa_acessorios
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Áksa Acessórios - Delicadeza em cada detalhe</p>
+            <p class="footer-credit">
+                Criador do site: <strong>Arthur</strong> — <a href="https://www.instagram.com/arthu_lopes12" target="_blank">@arthu_lopes12</a>
+            </p>
+            <button class="admin-link" onclick="abrirAdmin()">Área da Lojista</button>
+        </div>
+    </footer>
+
+    <!-- Modal Admin (Controle de Estoque) -->
+    <div id="modal-admin" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Controle de Estoque</h2>
+                <button class="close-btn" onclick="fecharAdmin()">&times;</button>
+            </div>
+            
+            <div class="admin-form">
+                <h3>Adicionar Produto</h3>
+                <input type="text" id="prod-nome" placeholder="Nome da peça (Ex: Brinco Argola)">
+                <select id="prod-cat">
+                    <option value="Brincos">Brincos</option>
+                    <option value="Colares">Colares</option>
+                    <option value="Cordões">Cordões</option>
+                    <option value="Anéis">Anéis</option>
+                    <option value="Pulseiras">Pulseiras</option>
+                </select>
+                <input type="number" id="prod-preco" placeholder="Preço (Ex: 49.90)" step="0.01">
+                <input type="number" id="prod-estoque" placeholder="Quantidade em estoque (Ex: 4)">
+                <input type="text" id="prod-img" placeholder="Nome da foto (Ex: brinco1.jpg)">
+                <button class="btn-primary" onclick="salvarProduto()">Salvar Produto</button>
+            </div>
+
+            <hr>
+            <h3>Estoque Atual</h3>
+            <div id="lista-admin" class="lista-admin"></div>
+        </div>
+    </div>
+
+    <!-- Aviso Flutuante -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // --- CONFIGURAÇÕES DA LOJA ---
+        const PIX_CONFIG = {
+            chave: "16317444617",
+            nome: "Aksa Costa Barbosa da Silva",
+            cidade: "EUGENOPOLIS"
+        };
+        const EMAIL_PRINCIPAL = "arthurlopessilvadebarros@gmail.com";
+        const EMAIL_AKSA = "costaksa25@gmail.com";
+        const WHATS_LOJA = "553299113017";
+        const SENHA_ADMIN = "Coloniadosol2006";
+        const IMG_PADRAO = "https://via.placeholder.com/300x300?text=Aksa+Acessorios";
+
+        function tratarErroLogo(imgEl) {
+            if (!imgEl.dataset.tentouAlternativa) {
+                imgEl.dataset.tentouAlternativa = "1";
+                imgEl.src = "1000286993.jpg";
+            } else {
+                imgEl.style.display = "none";
+            }
+        }
+
+        let timerInterval = null;
+        let tempoRestanteSegundos = 30 * 60;
+        let categoriaAtual = 'todos';
+        let termoBuscaAtual = '';
+
+        // --- GERADOR DE PIX ---
+        function formatarCampoPix(id, valor) {
+            const tamanho = valor.length.toString().padStart(2, '0');
+            return `${id}${tamanho}${valor}`;
+        }
+
+        function calcularCRC16(payload) {
+            let crc = 0xFFFF;
+            for (let i = 0; i < payload.length; i++) {
+                crc ^= payload.charCodeAt(i) << 8;
+                for (let j = 0; j < 8; j++) {
+                    if ((crc & 0x8000) !== 0) {
+                        crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+                    } else {
+                        crc = (crc << 1) & 0xFFFF;
+                    }
+                }
+            }
+            return crc.toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        function gerarCodigoPix(valorNumerico) {
+            const valorStr = valorNumerico.toFixed(2);
+            const nomeLimpo = PIX_CONFIG.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").substring(0, 25);
+            const cidadeLimpa = PIX_CONFIG.cidade.normalize("NFD").replace(/[\u0300-\u036f]/g, "").substring(0, 15);
+
+            const gui = formatarCampoPix("00", "br.gov.bcb.pix");
+            const chave = formatarCampoPix("01", PIX_CONFIG.chave);
+            const merchantAccount = formatarCampoPix("26", gui + chave);
+
+            const payloadSemCRC =
+                formatarCampoPix("00", "01") +
+                merchantAccount +
+                formatarCampoPix("52", "0000") +
+                formatarCampoPix("53", "986") +
+                formatarCampoPix("54", valorStr) +
+                formatarCampoPix("58", "BR") +
+                formatarCampoPix("59", nomeLimpo) +
+                formatarCampoPix("60", cidadeLimpa) +
+                formatarCampoPix("62", formatarCampoPix("05", "AKSASTORE")) +
+                "6304";
+
+            return payloadSemCRC + calcularCRC16(payloadSemCRC);
+        }
+
+        // --- CRONÔMETRO DE 30 MINUTOS ---
+        function iniciarCronometro() {
+            clearInterval(timerInterval);
+            tempoRestanteSegundos = 30 * 60;
+            
+            document.getElementById('checkout-ativo').style.display = 'block';
+            document.getElementById('checkout-expirado').style.display = 'none';
+            document.getElementById('timer-banner').classList.remove('expirado');
+            atualizarDisplayTimer();
+
+            timerInterval = setInterval(() => {
+                tempoRestanteSegundos--;
+                atualizarDisplayTimer();
+
+                if (tempoRestanteSegundos <= 0) {
+                    clearInterval(timerInterval);
+                    cancelarPixPorTempo();
+                }
+            }, 1000);
+        }
+
+        function atualizarDisplayTimer() {
+            const minutos = Math.floor(tempoRestanteSegundos / 60).toString().padStart(2, '0');
+            const segundos = (tempoRestanteSegundos % 60).toString().padStart(2, '0');
+            document.getElementById('pix-timer').innerText = `${minutos}:${segundos}`;
+        }
+
+        function cancelarPixPorTempo() {
+            document.getElementById('checkout-ativo').style.display = 'none';
+            document.getElementById('checkout-expirado').style.display = 'block';
+            document.getElementById('timer-banner').classList.add('expirado');
+            document.getElementById('chave-pix').value = "CANCELADO";
+        }
+
+        function reiniciarPix() {
+            irParaCheckout();
+        }
+
+        // --- CATÁLOGO ÁKSA ACESSÓRIOS (ORDEM 1 A 76) ---
+        const CATALOGO_INICIAL = [
+            { id: 1, nome: "Pulseira pérola baguete • Prata 950", categoria: "Pulseiras", preco: 19.90, estoque: 1, img: "fotos 1/1.jfif" },
+            { id: 2, nome: "Pulseira borboleta • Prata 950", categoria: "Pulseiras", preco: 15.90, estoque: 1, img: "fotos 1/2.jfif" },
+            { id: 3, nome: "Conjunto gotinha • Prata 950", categoria: "Colares", preco: 35.90, estoque: 1, img: "fotos 1/3.jfif" },
+            { id: 4, nome: "Pulseira medalha rendada • Ouro 18k", categoria: "Pulseiras", preco: 23.90, estoque: 1, img: "fotos 1/4.jfif" },
+            { id: 5, nome: "Pulseira quadriculada • Ouro 18k", categoria: "Pulseiras", preco: 19.90, estoque: 1, img: "fotos 1/5.jfif" },
+            { id: 6, nome: "Choker pérola baguete • Ouro 18k", categoria: "Colares", preco: 33.90, estoque: 1, img: "fotos 1/6.jfif" },
+            { id: 7, nome: "Choker pérola baguete • Prata 950", categoria: "Colares", preco: 33.90, estoque: 1, img: "fotos 1/7.jfif" },
+            { id: 8, nome: "Choker medalhas rendada • Ouro 18k", categoria: "Colares", preco: 39.90, estoque: 1, img: "fotos 1/8.jfif" },
+            { id: 9, nome: "Brinco gota invertida • Prata 950", categoria: "Brincos", preco: 15.90, estoque: 1, img: "fotos 1/9.jfif" },
+            { id: 10, nome: "Argola concha metal • Prata 950", categoria: "Brincos", preco: 19.90, estoque: 1, img: "fotos 1/10.jfif" },
+            { id: 11, nome: "Argola triângulo zircônia • Prata 950", categoria: "Brincos", preco: 27.90, estoque: 1, img: "fotos 1/11.jfif" },
+            { id: 12, nome: "Argola trevo lapidada • Ouro 18k", categoria: "Brincos", preco: 19.90, estoque: 1, img: "fotos 1/12.jfif" },
+            { id: 13, nome: "Choker borboleta • Prata 950", categoria: "Colares", preco: 29.90, estoque: 1, img: "fotos 1/13.jfif" },
+            { id: 14, nome: "Anel borboleta aro torcido • Ouro 18k", categoria: "Anéis", preco: 29.90, estoque: 1, img: "fotos 1/14.jfif" },
+            { id: 15, nome: "Pulseira pérola oval • Ouro 18k", categoria: "Pulseiras", preco: 24.90, estoque: 1, img: "fotos 1/15.jfif" },
+            { id: 16, nome: "Colar boreal • Prata 950", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/16.jfif" },
+            { id: 17, nome: "Argola triângulo • Ouro 18k", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/17.jfif" },
+            { id: 18, nome: "Pulseira tifany cristal • Ouro 18k", categoria: "Pulseiras", preco: 26.90, estoque: 1, img: "fotos 1/18.jfif" },
+            { id: 19, nome: "Gravata cristal • Ouro 18k", categoria: "Colares", preco: 36.90, estoque: 1, img: "fotos 1/19.jfif" },
+            { id: 20, nome: "Tornozeleira estrela • Ouro 18k", categoria: "Pulseiras", preco: 25.90, estoque: 1, img: "fotos 1/20.jfif" },
+            { id: 21, nome: "Tornozeleira estrela • Prata 950", categoria: "Pulseiras", preco: 25.90, estoque: 1, img: "fotos 1/21.jfif" },
+            { id: 22, nome: "Tornozeleira concha • Prata 950", categoria: "Pulseiras", preco: 25.90, estoque: 1, img: "fotos 1/22.jfif" },
+            { id: 23, nome: "Brinco gotinha de água pp • Prata 950", categoria: "Brincos", preco: 16.90, estoque: 1, img: "fotos 1/23.jfif" },
+            { id: 24, nome: "Choker 1 trevo rosa • Ouro 18k", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/24.jfif" },
+            { id: 25, nome: "Choker 1 trevo verde • Ouro 18k", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/25.jfif" },
+            { id: 26, nome: "Colar palito G • Prata 950", categoria: "Colares", preco: 32.90, estoque: 1, img: "fotos 1/26.jfif" },
+            { id: 27, nome: "Anel coração brilhinho • Ouro 18k", categoria: "Anéis", preco: 27.90, estoque: 1, img: "fotos 1/27.jfif" },
+            { id: 28, nome: "Argola aro coração • Prata 950", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/28.jfif" },
+            { id: 29, nome: "Argola búzios • Ouro 18k", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/29.jfif" },
+            { id: 30, nome: "Argola búzios • Prata 950", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/30.jfif" },
+            { id: 31, nome: "Argola conchinhas • Ouro 18k", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/31.jfif" },
+            { id: 32, nome: "Pulseira baguete color • Ouro 18k", categoria: "Pulseiras", preco: 33.90, estoque: 1, img: "fotos 1/32.jfif" },
+            { id: 33, nome: "Anel onda cravejado • Ouro 18k", categoria: "Anéis", preco: 39.90, estoque: 1, img: "fotos 1/33.jfif" },
+            { id: 34, nome: "Pulseira baguete color • Prata 950", categoria: "Pulseiras", preco: 33.90, estoque: 1, img: "fotos 1/34.jfif" },
+            { id: 35, nome: "Anel corrente duplo • Ouro 18k", categoria: "Anéis", preco: 39.90, estoque: 1, img: "fotos 1/35.jfif" },
+            { id: 36, nome: "Anel gota metade zircônia • Ouro 18k", categoria: "Anéis", preco: 43.90, estoque: 1, img: "fotos 1/36.jfif" },
+            { id: 37, nome: "Choker pérola baguete • Ouro 18k", categoria: "Colares", preco: 33.90, estoque: 1, img: "fotos 1/37.jfif" },
+            { id: 38, nome: "Trio argolas foscas • Ouro 18k", categoria: "Brincos", preco: 47.90, estoque: 1, img: "fotos 1/38.jfif" },
+            { id: 39, nome: "Anel 3 corações • Prata 950", categoria: "Anéis", preco: 23.90, estoque: 1, img: "fotos 1/39.jfif" },
+            { id: 40, nome: "Anel fio ponto de luz • Prata 950", categoria: "Anéis", preco: 55.90, estoque: 1, img: "fotos 1/40.jfif" },
+            { id: 41, nome: "Anel fio ponto de luz • Ouro 18k", categoria: "Anéis", preco: 27.90, estoque: 1, img: "fotos 1/41.jfif" },
+            { id: 42, nome: "Colar coração metal • Prata 950", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/42.jfif" },
+            { id: 43, nome: "Anel coração solitário • Prata 950", categoria: "Anéis", preco: 29.90, estoque: 1, img: "fotos 1/43.jfif" },
+            { id: 44, nome: "Anel coração aro torcido • Prata 950", categoria: "Anéis", preco: 29.90, estoque: 1, img: "fotos 1/44.jfif" },
+            { id: 45, nome: "Dupla brincos gota zircônia • Prata 950", categoria: "Brincos", preco: 28.90, estoque: 1, img: "fotos 1/45.jfif" },
+            { id: 46, nome: "Argola gota curvada • Prata 950", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/46.jfif" },
+            { id: 47, nome: "Pulseira pérola baguete • Ouro 18k", categoria: "Pulseiras", preco: 19.90, estoque: 1, img: "fotos 1/47.jfif" },
+            { id: 48, nome: "Pulseira trevo rosa • Prata 950", categoria: "Pulseiras", preco: 24.90, estoque: 1, img: "fotos 1/48.jfif" },
+            { id: 49, nome: "Brinco trevo branco • Ouro 18k", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/49.jfif" },
+            { id: 50, nome: "Brinco trevo rosa • Prata 950", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/50.jfif" },
+            { id: 51, nome: "Choker 1 trevo marrom GRANDE • Ouro 18k", categoria: "Colares", preco: 39.90, estoque: 1, img: "fotos 1/51.jfif" },
+            { id: 52, nome: "Choker 1 trevo rosa • Prata 950", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/52.jfif" },
+            { id: 53, nome: "Brinco gota vaz. martelado • Ouro 18k", categoria: "Brincos", preco: 24.90, estoque: 1, img: "fotos 1/53.jfif" },
+            { id: 54, nome: "Brinco gota vaz. martelado • Prata 950", categoria: "Brincos", preco: 24.90, estoque: 1, img: "fotos 1/54.jfif" },
+            { id: 55, nome: "Brinco trevo marrom • Ouro 18k", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/55.jfif" },
+            { id: 56, nome: "Trio ponto de luz • Prata 950", categoria: "Brincos", preco: 32.90, estoque: 1, img: "fotos 1/56.jfif" },
+            { id: 57, nome: "Argola ponto luz coração • Ouro 18k", categoria: "Brincos", preco: 23.90, estoque: 1, img: "fotos 1/57.jfif" },
+            { id: 58, nome: "Argola prego • Ouro 18k", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/58.jfif" },
+            { id: 59, nome: "Argola trevo Nude • Ouro 18k", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/59.jfif" },
+            { id: 60, nome: "Brinco gota invertida • Prata 950", categoria: "Brincos", preco: 15.90, estoque: 1, img: "fotos 1/60.jfif" },
+            { id: 61, nome: "Brinco coração luxo G • Prata 950", categoria: "Brincos", preco: 29.90, estoque: 1, img: "fotos 1/61.jfif" },
+            { id: 62, nome: "Brinco flor M • Ouro 18k", categoria: "Brincos", preco: 22.90, estoque: 1, img: "fotos 1/62.jfif" },
+            { id: 63, nome: "Brinco coração bolinhas • Ouro 18k", categoria: "Brincos", preco: 29.90, estoque: 1, img: "fotos 1/63.jfif" },
+            { id: 64, nome: "Brinco florzinha fosca • Prata 950", categoria: "Brincos", preco: 19.90, estoque: 1, img: "fotos 1/64.jfif" },
+            { id: 65, nome: "Brinco coração bolinhas • Prata 950", categoria: "Brincos", preco: 29.90, estoque: 1, img: "fotos 1/65.jfif" },
+            { id: 66, nome: "Choker 1 trevo Nude • Prata 950", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/66.jfif" },
+            { id: 67, nome: "Pulseira trevo Nude • Ouro 18k", categoria: "Pulseiras", preco: 24.90, estoque: 1, img: "fotos 1/67.jfif" },
+            { id: 68, nome: "Choker 1 trevo Nude • Ouro 18k", categoria: "Colares", preco: 34.90, estoque: 1, img: "fotos 1/68.jfif" },
+            { id: 69, nome: "Argola prego • Prata 950", categoria: "Brincos", preco: 21.90, estoque: 1, img: "fotos 1/69.jfif" },
+            { id: 70, nome: "Brinco Virginia 2 em 1 • Prata 950", categoria: "Brincos", preco: 34.90, estoque: 1, img: "fotos 1/70.jfif" },
+            { id: 71, nome: "Brinco gola martelada lapidada • Prata 950", categoria: "Brincos", preco: 26.90, estoque: 1, img: "fotos 1/71.jfif" },
+            { id: 72, nome: "Brinco gola martelada lapidada • Ouro 18k", categoria: "Brincos", preco: 26.90, estoque: 1, img: "fotos 1/72.jfif" },
+            { id: 73, nome: "Brinco Virginia 2 em 1 • Ouro 18k", categoria: "Brincos", preco: 34.90, estoque: 1, img: "fotos 1/73.jfif" },
+            { id: 74, nome: "Brinco leque • Ouro 18k", categoria: "Brincos", preco: 23.90, estoque: 1, img: "fotos 1/74.jfif" },
+            { id: 75, nome: "Brinco leque • Prata 950", categoria: "Brincos", preco: 23.90, estoque: 1, img: "fotos 1/75.jfif" },
+            { id: 76, nome: "Brinco estrela zircônia • Prata 950", categoria: "Brincos", preco: 24.90, estoque: 1, img: "fotos 1/76.jfif" }
+        ];
+
+        let produtos = JSON.parse(localStorage.getItem('aksa_catalogo_v1')) || CATALOGO_INICIAL;
+        let carrinho = [];
+
+        // --- FILTRO POR CATEGORIA E PESQUISA ---
+        function filtrarCategoria(cat, btn) {
+            categoriaAtual = cat;
+            document.querySelectorAll('.cat-coluna-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderizarVitrine();
+        }
+
+        function pesquisarProdutos(valor) {
+            termoBuscaAtual = valor.trim();
+            const btnLimpar = document.getElementById('btn-limpar-busca');
+            btnLimpar.style.display = termoBuscaAtual ? 'flex' : 'none';
+            renderizarVitrine();
+        }
+
+        function limparBusca() {
+            const input = document.getElementById('input-busca');
+            input.value = '';
+            termoBuscaAtual = '';
+            document.getElementById('btn-limpar-busca').style.display = 'none';
+            renderizarVitrine();
+        }
+
+        function normalizarTexto(texto) {
+            return (texto || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        function renderizarVitrine() {
+            const vitrine = document.getElementById('vitrine-produtos');
+            vitrine.innerHTML = '';
+
+            const termoNormalizado = normalizarTexto(termoBuscaAtual);
+
+            const filtrados = produtos.filter(p => {
+                const bateCategoria = categoriaAtual === 'todos' || p.categoria === categoriaAtual;
+                const bateBusca = !termoNormalizado ||
+                    normalizarTexto(p.nome).includes(termoNormalizado) ||
+                    normalizarTexto(p.categoria).includes(termoNormalizado);
+                return bateCategoria && bateBusca;
+            });
+
+            if (filtrados.length === 0) {
+                vitrine.innerHTML = `
+                    <div class="sem-resultados">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <p>Nenhuma peça encontrada com esse filtro.</p>
+                        <button type="button" class="btn-limpar-filtros" onclick="resetarFiltros()">Mostrar todas as peças</button>
+                    </div>
+                `;
+                return;
+            }
+
+            filtrados.forEach(prod => {
+                const esgotado = prod.estoque <= 0;
+                const card = document.createElement('div');
+                card.className = `produto-card ${esgotado ? 'esgotado' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="produto-img-box">
+                        <img src="${prod.img}" alt="${prod.nome}" onerror="this.src='${IMG_PADRAO}'">
+                        <span class="categoria-tag">${prod.categoria}</span>
+                    </div>
+                    <div class="produto-info">
+                        <h3>${prod.nome}</h3>
+                        <p class="preco">R$ ${prod.preco.toFixed(2).replace('.', ',')}</p>
+                        ${esgotado 
+                            ? `<button class="btn-esgotado" disabled>Esgotado</button>`
+                            : `<button class="btn-add" onclick="adicionarAoCarrinho(${prod.id})">
+                                 <i class="fa-solid fa-plus"></i> Adicionar
+                               </button>`
+                        }
+                    </div>
+                `;
+                vitrine.appendChild(card);
+            });
+        }
+
+        function resetarFiltros() {
+            categoriaAtual = 'todos';
+            document.querySelectorAll('.cat-coluna-btn').forEach((b, idx) => {
+                b.classList.toggle('active', idx === 0);
+            });
+            limparBusca();
+        }
+
+        function adicionarAoCarrinho(id) {
+            const produto = produtos.find(p => p.id === id);
+            const itemNoCarrinho = carrinho.find(item => item.id === id);
+
+            if (itemNoCarrinho) {
+                if (itemNoCarrinho.qtd + 1 > produto.estoque) {
+                    mostrarToast(`Limite de estoque atingido! Temos apenas ${produto.estoque} unidade(s).`);
+                    return;
+                }
+                itemNoCarrinho.qtd++;
+            } else {
+                if (produto.estoque < 1) {
+                    mostrarToast("Produto esgotado no momento.");
+                    return;
+                }
+                carrinho.push({ ...produto, qtd: 1 });
+            }
+
+            atualizarCarrinhoUI();
+            mostrarToast("Adicionado à sacola!");
+        }
+
+        function alterarQtd(id, delta) {
+            const produto = produtos.find(p => p.id === id);
+            const item = carrinho.find(i => i.id === id);
+
+            if (!item) return;
+
+            const novaQtd = item.qtd + delta;
+
+            if (novaQtd > produto.estoque) {
+                mostrarToast(`Estoque máximo atingido (${produto.estoque} disponíveis).`);
+                return;
+            }
+
+            if (novaQtd <= 0) {
+                carrinho = carrinho.filter(i => i.id !== id);
+            } else {
+                item.qtd = novaQtd;
+            }
+
+            atualizarCarrinhoUI();
+        }
+
+        function calcularTotalCarrinho() {
+            return carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0);
+        }
+
+        function atualizarCarrinhoUI() {
+            const totalItens = carrinho.reduce((acc, item) => acc + item.qtd, 0);
+            document.getElementById('cart-count').innerText = totalItens;
+
+            const container = document.getElementById('itens-carrinho');
+            container.innerHTML = '';
+
+            const valorTotal = calcularTotalCarrinho();
+
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p class="vazio">Sua sacola está vazia.</p>';
+                document.getElementById('btn-finalizar').disabled = true;
+            } else {
+                document.getElementById('btn-finalizar').disabled = false;
+                carrinho.forEach(item => {
+                    container.innerHTML += `
+                        <div class="item-carrinho">
+                            <img src="${item.img}" alt="${item.nome}" onerror="this.src='${IMG_PADRAO}'">
+                            <div class="item-detalhes">
+                                <h4>${item.nome}</h4>
+                                <span>R$ ${item.preco.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                            <div class="qtd-controle">
+                                <button onclick="alterarQtd(${item.id}, -1)">-</button>
+                                <span>${item.qtd}</span>
+                                <button onclick="alterarQtd(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            const totalFormatado = `R$ ${valorTotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('valor-total').innerText = totalFormatado;
+            document.getElementById('pix-valor').innerText = totalFormatado;
+        }
+
+        function abrirCarrinho() {
+            atualizarCarrinhoUI();
+            document.getElementById('modal-carrinho').style.display = 'flex';
+        }
+        function fecharCarrinho() { document.getElementById('modal-carrinho').style.display = 'none'; }
+
+        function irParaCheckout() {
+            const total = calcularTotalCarrinho();
+            const codigoPix = gerarCodigoPix(total);
+
+            document.getElementById('chave-pix').value = codigoPix;
+            document.getElementById('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(codigoPix)}`;
+            
+            const btnCopiar = document.getElementById('btn-copiar');
+            btnCopiar.innerHTML = '<i class="fa-regular fa-copy"></i> Copiar Código Pix';
+            btnCopiar.classList.remove('copiado');
+
+            fecharCarrinho();
+            document.getElementById('modal-checkout').style.display = 'flex';
+            iniciarCronometro();
+        }
+        
+        function fecharCheckout() { 
+            clearInterval(timerInterval);
+            document.getElementById('modal-checkout').style.display = 'none'; 
+        }
+
+        function copiarPix() {
+            const inputPix = document.getElementById('chave-pix');
+            inputPix.select();
+            inputPix.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(inputPix.value);
+
+            const btnCopiar = document.getElementById('btn-copiar');
+            btnCopiar.innerHTML = '<i class="fa-solid fa-check"></i> Código Copiado!';
+            btnCopiar.classList.add('copiado');
+
+            mostrarToast("Código Pix copiado! Cole no app do seu banco.");
+        }
+
+        function confirmarPedido() {
+            if (tempoRestanteSegundos <= 0) {
+                mostrarToast("Este Pix expirou. Gere um novo código.");
+                return;
+            }
+
+            const nome = document.getElementById('cliente-nome').value.trim();
+            const whats = document.getElementById('cliente-whats').value.trim();
+            const endereco = document.getElementById('cliente-endereco').value.trim();
+
+            if (!nome || !whats || !endereco) {
+                mostrarToast("Preencha seu nome, WhatsApp e endereço.");
+                return;
+            }
+
+            let resumoItens = carrinho.map(i => `${i.qtd}x ${i.nome} (R$ ${(i.preco * i.qtd).toFixed(2).replace('.', ',')})`).join('<br>');
+            let resumoTexto = carrinho.map(i => `• ${i.qtd}x ${i.nome} (R$ ${(i.preco * i.qtd).toFixed(2).replace('.', ',')})`).join('\n');
+            const total = document.getElementById('pix-valor').innerText;
+
+            carrinho.forEach(itemCarrinho => {
+                const prodOriginal = produtos.find(p => p.id === itemCarrinho.id);
+                if (prodOriginal) {
+                    prodOriginal.estoque -= itemCarrinho.qtd;
+                }
+            });
+            localStorage.setItem('aksa_catalogo_v1', JSON.stringify(produtos));
+
+            document.getElementById('resumo-sucesso-box').innerHTML = `
+                <p><strong>Cliente:</strong> ${nome}</p>
+                <p><strong>Entrega:</strong> ${endereco}</p>
+                <p><strong>Peças:</strong><br>${resumoItens}</p>
+                <p class="total-sucesso"><strong>Total Pago:</strong> ${total}</p>
+            `;
+
+            const msgWhats = encodeURIComponent(
+                `Olá! Acabei de fazer um pedido na *Áksa Acessórios* ✨\n\n` +
+                `*Cliente:* ${nome}\n` +
+                `*Entrega:* ${endereco}\n` +
+                `*Itens:*\n${resumoTexto}\n\n` +
+                `*Total Pix:* ${total}\n` +
+                `Segue meu comprovante abaixo:`
+            );
+            document.getElementById('btn-whats-comprovante').href = `https://wa.me/${WHATS_LOJA}?text=${msgWhats}`;
+
+            fetch(`https://formsubmit.co/ajax/${EMAIL_PRINCIPAL}`, {
+                method: "POST",
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    _subject: `Novo Pedido Áksa Acessórios - ${nome}`,
+                    _cc: EMAIL_AKSA,
+                    Cliente: nome,
+                    WhatsApp: whats,
+                    Entrega: endereco,
+                    Produtos: resumoTexto,
+                    Total_Pix: total
+                })
+            }).catch(() => {});
+
+            clearInterval(timerInterval);
+            carrinho = [];
+            atualizarCarrinhoUI();
+            renderizarVitrine();
+            fecharCheckout();
+            document.getElementById('modal-sucesso').style.display = 'flex';
+        }
+
+        function fecharSucesso() {
+            document.getElementById('modal-sucesso').style.display = 'none';
+        }
+
+        // --- ÁREA DA LOJISTA ---
+        function abrirAdmin() {
+            const senha = prompt("Digite a senha da lojista:");
+            if (senha === SENHA_ADMIN) {
+                renderizarListaAdmin();
+                document.getElementById('modal-admin').style.display = 'flex';
+            } else if (senha !== null) {
+                mostrarToast("Senha incorreta!");
+            }
+        }
+        function fecharAdmin() { document.getElementById('modal-admin').style.display = 'none'; }
+
+        function salvarProduto() {
+            const nome = document.getElementById('prod-nome').value;
+            const categoria = document.getElementById('prod-cat').value;
+            const preco = parseFloat(document.getElementById('prod-preco').value);
+            const estoque = parseInt(document.getElementById('prod-estoque').value);
+            const img = document.getElementById('prod-img').value || IMG_PADRAO;
+
+            if (!nome || isNaN(preco) || isNaN(estoque)) {
+                mostrarToast("Preencha nome, preço e estoque corretamente.");
+                return;
+            }
+
+            produtos.push({ id: Date.now(), nome, categoria, preco, estoque, img });
+            localStorage.setItem('aksa_catalogo_v1', JSON.stringify(produtos));
+            renderizarVitrine();
+            renderizarListaAdmin();
+            mostrarToast("Produto cadastrado!");
+
+            document.getElementById('prod-nome').value = '';
+            document.getElementById('prod-preco').value = '';
+            document.getElementById('prod-estoque').value = '';
+            document.getElementById('prod-img').value = '';
+        }
+
+        function atualizarEstoqueAdmin(id, novoEstoque) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod) {
+                prod.estoque = parseInt(novoEstoque) || 0;
+                localStorage.setItem('aksa_catalogo_v1', JSON.stringify(produtos));
+                renderizarVitrine();
+                mostrarToast("Estoque atualizado!");
+            }
+        }
+
+        function removerProduto(id) {
+            produtos = produtos.filter(p => p.id !== id);
+            localStorage.setItem('aksa_catalogo_v1', JSON.stringify(produtos));
+            renderizarVitrine();
+            renderizarListaAdmin();
+        }
+
+        function renderizarListaAdmin() {
+            const lista = document.getElementById('lista-admin');
+            lista.innerHTML = '';
+            produtos.forEach(p => {
+                lista.innerHTML += `
+                    <div class="admin-item">
+                        <span><strong>${p.nome}</strong> (R$ ${p.preco.toFixed(2)})</span>
+                        <div>
+                            Qtd: <input type="number" value="${p.estoque}" onchange="atualizarEstoqueAdmin(${p.id}, this.value)" style="width: 55px; padding: 4px;">
+                            <button onclick="removerProduto(${p.id})" class="btn-del"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function mostrarToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = "toast show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3500);
+        }
+
+        renderizarVitrine();
+    </script>
+</body>
+</html>
